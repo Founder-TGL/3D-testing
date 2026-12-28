@@ -27,7 +27,14 @@ public:
 
 	// Adjust the speed of the camera and it's sensitivity when looking around
 	float speed = 0.01f;
-	float sensitivity = 10.0f;
+
+	float sensitivity = 0.1f;
+	bool firstClick = true;
+	double lastX;
+	double lastY;
+	float yaw = -90.0f;
+	float pitch = 0.0f;
+
 
 
 
@@ -37,5 +44,7 @@ public:
 	// Updates and exports the camera matrix to the Vertex Shader
 	void Matrix(float FOVdeg, float nearPlane, float farPlane, Shader& shader, const char* uniform);
 
+	void moveCamera(GLFWwindow* window);
+	void rotateCamera(GLFWwindow* window, double xPos, double yPos);
 };
 #endif

@@ -8,6 +8,11 @@ VBO::VBO(GLfloat* vertices, GLsizeiptr size)
 	glBufferData(GL_ARRAY_BUFFER, size, vertices, GL_STATIC_DRAW);
 }
 
+//empty constructor for in-place construction in mesh.cpp
+VBO::VBO() {
+	glGenBuffers(1, &ID);
+}
+
 // Binds the VBO
 void VBO::Bind()
 {

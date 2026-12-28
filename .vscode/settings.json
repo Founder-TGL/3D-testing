@@ -110,5 +110,6 @@
     "cinttypes": "cpp",
     "typeinfo": "cpp",
     "filesystem": "cpp"
-  }
+  },
+  "cmake.sourceDirectory": "C:/Users/test-/OneDrive/Desktop/-/Projects/testing/3D-testing/include/glm"
 }
