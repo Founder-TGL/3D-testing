@@ -9,12 +9,10 @@
 #include<iostream>
 #include<string>
 
-#include<resources/mesh/components/VAO.h>
-#include<resources/mesh/components/VBO.h>
-#include<resources/mesh/components/EBO.h>
 #include<resources/mesh/components/Texture.h>
-#include "resources/mesh/mesh.h"
 
+#include "resources/mesh/mesh.h"
+#include "resources/lighting/ShadowMapper.h"
 
 #include <math.h>
 #include "shaderClass.h"
@@ -42,16 +40,7 @@ int main() {
     Mesh ShipMesh = Mesh("resources/meshes/Battleship_01.obj", ShipTextureRed);
 
     shaderProgram.Activate();
-
-    glUniform3f(
-        glGetUniformLocation(shaderProgram.ID, "lightPos"),
-        20.0f, 30.0f, 20.0f
-    );
-
-    glUniform3f(
-        glGetUniformLocation(shaderProgram.ID, "lightColor"),
-        1.0f, 1.0f, 1.0f
-    );
+    ShadowMapper shadowMapper(shaderProgram);
 
     // Use Camera class to set the camera matrix (projection * view)
     Camera camera(width, height, glm::vec3(50.0f, 50.0f, 5.0f));
@@ -59,7 +48,7 @@ int main() {
     camera.orientation = glm::normalize(glm::vec3(0.0f, 0.0f, 0.0f) - camera.position);
     camera.yaw = glm::degrees(glm::atan(camera.orientation.z, camera.orientation.x));
     camera.pitch = glm::degrees(glm::asin(camera.orientation.y));
-    // shader must be active before setting the uniform
+    // shader must be active before setting the uniform 
     camera.FOVdeg = 60.0f;
     camera.Matrix(camera.FOVdeg, 0.1f, 10000.0f, shaderProgram, "camMatrix");
 
@@ -95,21 +84,14 @@ int main() {
         // glUniform1i(glGetUniformLocation(shaderProgram.ID, "tex0"), 0);
         camera.Matrix(camera.FOVdeg, 0.1f, 10000.0f, shaderProgram, "camMatrix");
 
-        
-                // //for testing purposes
-                // float t = (float)glfwGetTime();
-                // float osc = glm::sin(t) + 1.2f;
-                
-                
+        shadowMapper.beginShadowPass();
 
-                // //testting mesh transformations
-                // mesh2.setPosition(glm::vec3( osc -1.0f, 0.0f, 0.0f));
-                // mesh2.setOrientation(glm::vec3(0.0f, 0.0f, 1.0f));
-                // mesh2.setScale(glm::vec3(1.0f, osc, 1.0f));
+        ShipMesh.draw(shadowMapper.getShadowShader());
 
-                // brickTex.Bind();
+        shadowMapper.endShadowPass(width, height);
 
-                ShipMesh.draw(shaderProgram);a
+        ShipMesh.draw(shaderProgram);
+
         glfwSwapBuffers(mainWindow);
         glfwPollEvents();
     }           

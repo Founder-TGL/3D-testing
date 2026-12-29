@@ -9,9 +9,13 @@ out vec3 color;
 out vec2 texCoord;
 out vec3 normal;
 out vec3 fragPos;
+out vec4 fragPosLightSpace;
 
 uniform mat4 model;
 uniform mat4 camMatrix;
+uniform mat4 lightSpaceMatrix;
+
+
 
 void main()
 {
@@ -25,4 +29,6 @@ void main()
     texCoord = aTex;
 
     gl_Position = camMatrix * worldPos;
+
+    fragPosLightSpace = lightSpaceMatrix * worldPos;
 }

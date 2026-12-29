@@ -60,6 +60,7 @@ Texture::Texture(const char* image, GLenum texType, GLenum slot, GLenum format, 
 
 void Texture::Bind() const
 {
+    glActiveTexture(GL_TEXTURE0);
     glBindTexture(type, ID);
 }
 

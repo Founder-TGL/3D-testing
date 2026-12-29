@@ -13,6 +13,7 @@
                 "-I${workspaceFolder}/src/resources",
                 "-I${workspaceFolder}/src/resources/mesh",
                 "-I${workspaceFolder}/src/resources/mesh/components",
+                "-I${workspaceFolder}/src/resources/Lighting",
                 "-I${workspaceFolder}/bin/resources/shaders",
                 
 
@@ -21,6 +22,7 @@
                 "${workspaceFolder}/src/main.cpp",
                 "${workspaceFolder}/src/glad.c",
                 "${workspaceFolder}/src/resources/camera/camera.cpp",
+                "${workspaceFolder}/src/resources/lighting/ShadowMapper.cpp",
                 "${workspaceFolder}/bin/resources/shaders/shaderClass.cpp",
                 "${workspaceFolder}/src/resources/mesh/*.cpp",
                 "${workspaceFolder}/src/resources/mesh/components/*.cpp",
