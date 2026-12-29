@@ -30,12 +30,13 @@ public:
 
 	float sensitivity = 0.1f;
 	bool firstClick = true;
+	bool cursorDisabled = false;
 	double lastX;
 	double lastY;
 	float yaw = -90.0f;
 	float pitch = 0.0f;
 
-
+	float FOVdeg = 45.0f;
 
 
 	// Camera constructor to set up initial values
@@ -45,6 +46,7 @@ public:
 	void Matrix(float FOVdeg, float nearPlane, float farPlane, Shader& shader, const char* uniform);
 
 	void moveCamera(GLFWwindow* window);
+	void scrollCamera(double yoffset);
 	void rotateCamera(GLFWwindow* window, double xPos, double yPos);
 };
 #endif

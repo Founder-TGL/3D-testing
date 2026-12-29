@@ -192,6 +192,9 @@ void Mesh::meshLoaderFromOBJ(const std::string& filepath) {
         vertexData.push_back(1.0f);
         vertexData.push_back(vertex.uv.x);
         vertexData.push_back(vertex.uv.y);
+        vertexData.push_back(vertex.normal.x);
+        vertexData.push_back(vertex.normal.y);
+        vertexData.push_back(vertex.normal.z);
     }
 
     vao.Bind();
@@ -212,9 +215,13 @@ void Mesh::meshLoaderFromOBJ(const std::string& filepath) {
         GL_STATIC_DRAW
     );
 
-    vao.LinkAttrib(vbo, 0, 3, GL_FLOAT, 8 * sizeof(float), (void*)0);
-    vao.LinkAttrib(vbo, 1, 3, GL_FLOAT, 8 * sizeof(float), (void*)(3 * sizeof(float)));
-    vao.LinkAttrib(vbo, 2, 2, GL_FLOAT, 8 * sizeof(float), (void*)(6 * sizeof(float)));
+    vao.LinkAttrib(vbo, 0, 3, GL_FLOAT, 11 * sizeof(float), (void*)0);
+
+    vao.LinkAttrib(vbo, 1, 3, GL_FLOAT, 11 * sizeof(float), (void*)(3 * sizeof(float)));
+
+    vao.LinkAttrib(vbo, 2, 2, GL_FLOAT, 11 * sizeof(float), (void*)(6 * sizeof(float)));
+
+    vao.LinkAttrib(vbo, 3, 3, GL_FLOAT, 11 * sizeof(float), (void*)(8 * sizeof(float)));
 
     vao.Unbind();
 

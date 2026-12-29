@@ -1,19 +1,32 @@
 #version 330 core
 
-// Outputs colors in RGBA
 out vec4 FragColor;
 
-
-// Inputs the color from the Vertex Shader
 in vec3 color;
-// Inputs the texture coordinates from the Vertex Shader
 in vec2 texCoord;
+in vec3 normal;
+in vec3 fragPos;
 
-// Gets the Texture Unit from the main function
 uniform sampler2D tex0;
-
+uniform vec3 lightPos;
+uniform vec3 lightColor;
 
 void main()
 {
-	FragColor = texture(tex0, texCoord) * vec4(color, 1.0f);
+    vec3 norm = normalize(normal);
+    vec3 lightDir = normalize(lightPos - fragPos);
+
+    // Ambient lighting
+    float ambient = 0.2;
+
+    // Diffuse lighting
+    float diffuse = max(dot(norm, lightDir), 0.0);
+
+    // Combine lighting
+    vec3 lighting = (ambient + diffuse) * lightColor;
+
+    // Sample texture
+    vec4 texColor = texture(tex0, texCoord);
+
+    FragColor = vec4(texColor.rgb * lighting, texColor.a);
 }

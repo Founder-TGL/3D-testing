@@ -1,27 +1,28 @@
 #version 330 core
 
-// Positions/Coordinates
 layout (location = 0) in vec3 aPos;
-// Colors
 layout (location = 1) in vec3 aColor;
-//texture
-layout (location = 2) in vec2 aTexCoord;
+layout (location = 2) in vec2 aTex;
+layout (location = 3) in vec3 aNormal;
 
-
-// Outputs the color for the Fragment Shader
 out vec3 color;
 out vec2 texCoord;
+out vec3 normal;
+out vec3 fragPos;
 
-uniform mat4 camMatrix;
 uniform mat4 model;
+uniform mat4 camMatrix;
 
 void main()
 {
-	// Outputs the positions/coordinates of all vertices
-	gl_Position = camMatrix *model * vec4(aPos, 1.0);
+    vec4 worldPos = model * vec4(aPos, 1.0);
 
+    fragPos = worldPos.xyz;
 
-	// Assigns the colors from the Vertex Data to "color"
-	color = aColor;
-	texCoord = aTexCoord;
+    normal = mat3(transpose(inverse(model))) * aNormal;
+
+    color = aColor;
+    texCoord = aTex;
+
+    gl_Position = camMatrix * worldPos;
 }

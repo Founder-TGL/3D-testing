@@ -13,8 +13,8 @@ Texture::Texture(const char* image, GLenum texType, GLenum slot, GLenum format, 
     glBindTexture(type, ID);
 
     // Texture parameters
-    glTexParameteri(type, GL_TEXTURE_WRAP_S, GL_REPEAT);
-    glTexParameteri(type, GL_TEXTURE_WRAP_T, GL_REPEAT);
+    glTexParameteri(type, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTexParameteri(type, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
     glTexParameteri(type, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
     glTexParameteri(type, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 
@@ -25,7 +25,29 @@ Texture::Texture(const char* image, GLenum texType, GLenum slot, GLenum format, 
 
     if (data)
     {
-        glTexImage2D(type, 0, format, width, height, 0, format, pixelType, data);
+        GLenum actualFormat = GL_RGBA;
+
+        if (channels == 3)
+            actualFormat = GL_RGB;
+        else if (channels == 4)
+            actualFormat = GL_RGBA;
+        else if (channels == 1)
+            actualFormat = GL_RED;
+
+        glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+
+        glTexImage2D(
+            type,
+            0,
+            actualFormat,
+            width,
+            height,
+            0,
+            actualFormat,
+            pixelType,
+            data
+        );
+
         glGenerateMipmap(type);
     }
     else

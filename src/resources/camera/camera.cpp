@@ -16,6 +16,7 @@ void Camera::Matrix(float FOVdeg, float nearPlane, float farPlane, Shader&shader
     // Makes camera look in the right direction from the right position
     view = glm::lookAt(position, position + orientation, Up);
     // Adds perspective to the scene
+    this->FOVdeg = FOVdeg;
     projection = glm::perspective(glm::radians(FOVdeg), (float)width / height, nearPlane, farPlane);
 
     // Exports the camera matrix to the Vertex Shader
@@ -44,12 +45,24 @@ void Camera::moveCamera(GLFWwindow* window){
     if (glfwGetKey(window, GLFW_KEY_LEFT_CONTROL) == GLFW_PRESS) {
         position += speed * -Up;
     }
+    // if (glfwGetMouseButton(window, GLFW_MOUSE_WHEEL) == GLFW_PRESS) {
+    //     position += speed * -Up;
+    // }
 }
 
 void Camera::rotateCamera(GLFWwindow* window, double xPos, double yPos)
 {
     if (glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_LEFT) == GLFW_PRESS)
     {
+        cursorDisabled = true;
+    }
+    else if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS)
+    {
+        cursorDisabled = false;
+        firstClick = true;
+    }
+    if (cursorDisabled) {
+        glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
         if (firstClick)
         {
             lastX = xPos;
@@ -75,10 +88,14 @@ void Camera::rotateCamera(GLFWwindow* window, double xPos, double yPos)
         orientation.y = sin(glm::radians(pitch));
         orientation.z = sin(glm::radians(yaw)) * cos(glm::radians(pitch));
         orientation = glm::normalize(orientation);
-    }
-    else
-    {
-        firstClick = true;
+    }else if (!cursorDisabled) {
+        glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
+        
     }
 }
-        
+
+void Camera::scrollCamera(double yoffset)
+{
+    FOVdeg -= static_cast<float>(yoffset);
+    FOVdeg = glm::clamp(FOVdeg, 1.0f, 90.0f);
+}
