@@ -59,8 +59,42 @@ Mesh::~Mesh() {
     ebo.Delete();
 }
 
-void Mesh::draw(Shader& shader) {
-    texture.Bind();
+void Mesh::draw(Shader& shader, bool bindTextures) {
+    if (bindTextures)
+    {
+        // Diffuse texture
+        glActiveTexture(GL_TEXTURE0);
+        glBindTexture(GL_TEXTURE_2D, texture.ID);
+
+        glUniform1i(
+            glGetUniformLocation(shader.ID, "tex0"),
+            0
+        );
+
+        // Normal map
+        if (normalMap)
+        {
+            glActiveTexture(GL_TEXTURE2);
+            glBindTexture(GL_TEXTURE_2D, normalMap->ID);
+
+            glUniform1i(
+                glGetUniformLocation(shader.ID, "normalMap"),
+                2
+            );
+
+            glUniform1i(
+                glGetUniformLocation(shader.ID, "useNormalMap"),
+                1
+            );
+        }
+        else
+        {
+            glUniform1i(
+                glGetUniformLocation(shader.ID, "useNormalMap"),
+                0
+            );
+        }
+    }
     // create transformations to apply to the mesh for the shader to decipher
     glm::mat4 model = glm::mat4(1.0f);
 
@@ -84,6 +118,11 @@ void Mesh::addTexture(Texture texture) {
     this->texture = texture;
 }
 
+void Mesh::addNormalMap(Texture& normalTexture)
+{
+    normalMap = &normalTexture;
+}
+
 void Mesh::meshLoaderFromOBJ(const std::string& filepath) {
     std::ifstream file(filepath); 
 
@@ -101,6 +140,7 @@ void Mesh::meshLoaderFromOBJ(const std::string& filepath) {
         glm::vec3 pos;
         glm::vec2 uv;
         glm::vec3 normal;
+        glm::vec3 tangent;
     };
 
     std::vector<Vertex> finalVertices;
@@ -181,6 +221,37 @@ void Mesh::meshLoaderFromOBJ(const std::string& filepath) {
 
     file.close();
 
+    for (size_t i = 0; i + 2 < finalVertices.size(); i += 3)
+    {
+        Vertex& v0 = finalVertices[i];
+        Vertex& v1 = finalVertices[i + 1];
+        Vertex& v2 = finalVertices[i + 2];
+
+        glm::vec3 edge1 = v1.pos - v0.pos;
+        glm::vec3 edge2 = v2.pos - v0.pos;
+
+        glm::vec2 deltaUV1 = v1.uv - v0.uv;
+        glm::vec2 deltaUV2 = v2.uv - v0.uv;
+
+        float determinant =
+            deltaUV1.x * deltaUV2.y -
+            deltaUV2.x * deltaUV1.y;
+
+        if (glm::abs(determinant) < 0.000001f)
+            continue;
+
+        float f = 1.0f / determinant;
+
+        glm::vec3 tangent = f * (
+            deltaUV2.y * edge1 -
+            deltaUV1.y * edge2
+        );
+
+        v0.tangent = tangent;
+        v1.tangent = tangent;
+        v2.tangent = tangent;
+    }
+
         // Convert finalVertices to a flat float array for VBO
     std::vector<float> vertexData;
     for (const auto& vertex : finalVertices) {
@@ -195,6 +266,9 @@ void Mesh::meshLoaderFromOBJ(const std::string& filepath) {
         vertexData.push_back(vertex.normal.x);
         vertexData.push_back(vertex.normal.y);
         vertexData.push_back(vertex.normal.z);
+        vertexData.push_back(vertex.tangent.x);
+        vertexData.push_back(vertex.tangent.y);
+        vertexData.push_back(vertex.tangent.z);
     }
 
     vao.Bind();
@@ -215,13 +289,11 @@ void Mesh::meshLoaderFromOBJ(const std::string& filepath) {
         GL_STATIC_DRAW
     );
 
-    vao.LinkAttrib(vbo, 0, 3, GL_FLOAT, 11 * sizeof(float), (void*)0);
-
-    vao.LinkAttrib(vbo, 1, 3, GL_FLOAT, 11 * sizeof(float), (void*)(3 * sizeof(float)));
-
-    vao.LinkAttrib(vbo, 2, 2, GL_FLOAT, 11 * sizeof(float), (void*)(6 * sizeof(float)));
-
-    vao.LinkAttrib(vbo, 3, 3, GL_FLOAT, 11 * sizeof(float), (void*)(8 * sizeof(float)));
+    vao.LinkAttrib(vbo, 0, 3, GL_FLOAT, 14 * sizeof(float), (void*)0);
+    vao.LinkAttrib(vbo, 1, 3, GL_FLOAT, 14 * sizeof(float), (void*)(3 * sizeof(float)));
+    vao.LinkAttrib(vbo, 2, 2, GL_FLOAT, 14 * sizeof(float), (void*)(6 * sizeof(float)));
+    vao.LinkAttrib(vbo, 3, 3, GL_FLOAT, 14 * sizeof(float), (void*)(8 * sizeof(float)));
+    vao.LinkAttrib(vbo, 4, 3, GL_FLOAT, 14 * sizeof(float), (void*)(11 * sizeof(float)));
 
     vao.Unbind();
 

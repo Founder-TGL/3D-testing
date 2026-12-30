@@ -3,7 +3,7 @@
 #include "Texture.h"
 #include <iostream>
 
-Texture::Texture(const char* image, GLenum texType, GLenum slot, GLenum format, GLenum pixelType)
+Texture::Texture(const char* image, GLenum texType, GLenum slot, GLenum format, GLenum pixelType, bool isSRGB)
 {
     type = texType;
 
@@ -13,8 +13,8 @@ Texture::Texture(const char* image, GLenum texType, GLenum slot, GLenum format, 
     glBindTexture(type, ID);
 
     // Texture parameters
-    glTexParameteri(type, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-    glTexParameteri(type, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    glTexParameteri(type, GL_TEXTURE_WRAP_S, GL_REPEAT);
+    glTexParameteri(type, GL_TEXTURE_WRAP_T, GL_REPEAT);
     glTexParameteri(type, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
     glTexParameteri(type, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 
@@ -25,21 +25,37 @@ Texture::Texture(const char* image, GLenum texType, GLenum slot, GLenum format, 
 
     if (data)
     {
-        GLenum actualFormat = GL_RGBA;
+        // Determine actual image format
+        GLenum actualFormat;
 
-        if (channels == 3)
+        if (channels == 1)
+            actualFormat = GL_RED;
+        else if (channels == 3)
             actualFormat = GL_RGB;
         else if (channels == 4)
             actualFormat = GL_RGBA;
-        else if (channels == 1)
-            actualFormat = GL_RED;
+        else
+        {
+            std::cerr << "Unsupported channel count: " << channels << std::endl;
+            stbi_image_free(data);
+            return;
+        }
 
-        glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+        // Determine GPU internal format
+        GLenum internalFormat = actualFormat;
+
+        if (isSRGB)
+        {
+            if (actualFormat == GL_RGB)
+                internalFormat = GL_SRGB8;
+            else if (actualFormat == GL_RGBA)
+                internalFormat = GL_SRGB8_ALPHA8;
+        }
 
         glTexImage2D(
             type,
             0,
-            actualFormat,
+            internalFormat,
             width,
             height,
             0,

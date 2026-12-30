@@ -26,7 +26,7 @@ public:
 	int height;
 
 	// Adjust the speed of the camera and it's sensitivity when looking around
-	float speed = 0.01f;
+	float speed = 0.05f;
 
 	float sensitivity = 0.1f;
 	bool firstClick = true;

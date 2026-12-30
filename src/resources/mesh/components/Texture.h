@@ -10,7 +10,7 @@ public:
     GLuint ID;
     GLenum type;
 
-    Texture(const char* image, GLenum texType, GLenum slot, GLenum format, GLenum pixelType);
+    Texture(const char* image, GLenum texType, GLenum slot, GLenum format, GLenum pixelType, bool isSRGB = true);
 
     void Bind() const;
     void Unbind() const;

@@ -20,6 +20,7 @@ class Mesh {
         glm::vec3 orientation;
         glm::vec3 scale;
         Texture texture;
+        Texture* normalMap = nullptr;
 
         GLsizei indexCount = 0;
 
@@ -27,7 +28,7 @@ class Mesh {
         Mesh(float* vertices, size_t vertSize, GLuint* indices, size_t indSize, Texture texture, glm::vec3 position = {0.0f, 0.0f, 0.0f}, glm::vec3 orientation = {0.0f, 0.0f, 1.0f}, glm::vec3 scale = {1.0f, 1.0f, 1.0f});
         Mesh(const std::string& objFile, Texture texture, glm::vec3 position = {0.0f, 0.0f, 0.0f}, glm::vec3 orientation = {0.0f, 0.0f, 1.0f}, glm::vec3 scale = {1.0f, 1.0f, 1.0f});
         ~Mesh();
-        void draw(Shader& shader);
+        void draw(Shader& shader, bool bindTextures = true);
 
         glm::vec3 getPosition() const { return position; }
         void setPosition(const glm::vec3& pos) { position = pos; }
@@ -36,6 +37,7 @@ class Mesh {
         glm::vec3 getScale() const { return scale; }
         void setScale(const glm::vec3& scl) { scale = scl; }
         void addTexture(Texture texture);
+        void addNormalMap(Texture& normalTexture);
         void meshLoaderFromOBJ(const std::string& filepath);
 };
 

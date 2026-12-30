@@ -3,6 +3,7 @@
 
 #include <glad/glad.h>
 #include <glm/glm.hpp>
+#include "camera/camera.h"
 
 #include "shaderClass.h"
 
@@ -10,8 +11,9 @@ class ShadowMapper
 {
 public:
     ShadowMapper(Shader& shaderProgram,
-                 unsigned int width = 2048,
-                 unsigned int height = 2048);
+                Camera* cam = nullptr,
+                 unsigned int width = 8160,
+                 unsigned int height = 8160);
 
     ~ShadowMapper();
 
@@ -21,6 +23,8 @@ public:
     Shader& getShadowShader() {return shadowShader;}
 private:
     Shader& shaderProgram;
+
+    Camera* cam;
 
     Shader shadowShader;
 

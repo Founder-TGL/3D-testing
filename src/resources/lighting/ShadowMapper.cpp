@@ -11,6 +11,7 @@
 
 ShadowMapper::ShadowMapper(
     Shader& shaderProgram,
+    Camera* cam,
     unsigned int width,
     unsigned int height
 )
@@ -19,6 +20,7 @@ ShadowMapper::ShadowMapper(
           "resources/shaders/shadow.vert",
           "resources/shaders/shadow.frag"
       ),
+      cam(cam),
       shadowWidth(width),
       shadowHeight(height)
 {
@@ -137,6 +139,12 @@ void ShadowMapper::endShadowPass(int screenWidth, int screenHeight)
         GL_FALSE,
         glm::value_ptr(lightSpaceMatrix)
     );
+
+    glUniform3fv(
+            glGetUniformLocation(shaderProgram.ID, "viewPos"),
+            1,
+            glm::value_ptr(cam->position)
+        );
 
     glActiveTexture(GL_TEXTURE1);
     glBindTexture(GL_TEXTURE_2D, depthMap);

@@ -35,12 +35,14 @@ int main() {
     Texture test2Tex("resources/textures/test_2.png", GL_TEXTURE_2D, GL_TEXTURE0, GL_RGBA, GL_UNSIGNED_BYTE);
     Texture secretHoldenTex("resources/textures/Holden.jpg", GL_TEXTURE_2D, GL_TEXTURE0, GL_RGB, GL_UNSIGNED_BYTE);
     Texture SecretlilETex("resources/textures/lil-E.png", GL_TEXTURE_2D, GL_TEXTURE0, GL_RGBA, GL_UNSIGNED_BYTE);
+
     Texture ShipTextureRed("resources/textures/T_Spase_64.png", GL_TEXTURE_2D, GL_TEXTURE0, GL_RGBA, GL_UNSIGNED_BYTE);
+    Texture shipNormalMap("resources/textures/MetalRuggedNormal.jpg",GL_TEXTURE_2D,GL_TEXTURE2,GL_RGB,GL_UNSIGNED_BYTE, false);
 
     Mesh ShipMesh = Mesh("resources/meshes/Battleship_01.obj", ShipTextureRed);
+    ShipMesh.addNormalMap(shipNormalMap);
 
     shaderProgram.Activate();
-    ShadowMapper shadowMapper(shaderProgram);
 
     // Use Camera class to set the camera matrix (projection * view)
     Camera camera(width, height, glm::vec3(50.0f, 50.0f, 5.0f));
@@ -51,6 +53,8 @@ int main() {
     // shader must be active before setting the uniform 
     camera.FOVdeg = 60.0f;
     camera.Matrix(camera.FOVdeg, 0.1f, 10000.0f, shaderProgram, "camMatrix");
+
+    ShadowMapper shadowMapper(shaderProgram, &camera);
 
     glfwSetWindowUserPointer(mainWindow, &camera);
     glfwSetScrollCallback(mainWindow, scroll_callback);
@@ -86,7 +90,7 @@ int main() {
 
         shadowMapper.beginShadowPass();
 
-        ShipMesh.draw(shadowMapper.getShadowShader());
+        ShipMesh.draw(shadowMapper.getShadowShader(), false);
 
         shadowMapper.endShadowPass(width, height);
 
@@ -119,6 +123,7 @@ GLFWwindow* createWindow(const char *windowTitle ,int width, int height) {
     glfwSetInputMode(window, GLFW_STICKY_KEYS, GLFW_TRUE);
     glViewport(0, 0, width, height);
     glEnable(GL_DEPTH_TEST);
+    glEnable(GL_FRAMEBUFFER_SRGB);
 
     return window;
 }
