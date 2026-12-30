@@ -1,5 +1,8 @@
 #include <string>
 
+#include <glad/glad.h>
+#include <GLFW/glfw3.h>
+
 #include "components/vao.h"
 #include "components/vbo.h"
 #include "components/ebo.h"
@@ -98,8 +101,14 @@ void Mesh::draw(Shader& shader, bool bindTextures) {
     // create transformations to apply to the mesh for the shader to decipher
     glm::mat4 model = glm::mat4(1.0f);
 
-    // apply transformations: scale, rotate, translate
     model = glm::translate(model, position);
+
+    model = glm::rotate(
+        model,
+        static_cast<float>(glfwGetTime()) * 0.15f,
+        glm::vec3(0.0f, 1.0f, 0.0f)
+    );
+
     model = glm::scale(model, scale);
 
 

@@ -37,10 +37,14 @@ int main() {
     Texture SecretlilETex("resources/textures/lil-E.png", GL_TEXTURE_2D, GL_TEXTURE0, GL_RGBA, GL_UNSIGNED_BYTE);
 
     Texture ShipTextureRed("resources/textures/T_Spase_64.png", GL_TEXTURE_2D, GL_TEXTURE0, GL_RGBA, GL_UNSIGNED_BYTE);
-    Texture shipNormalMap("resources/textures/MetalRuggedNormal.jpg",GL_TEXTURE_2D,GL_TEXTURE2,GL_RGB,GL_UNSIGNED_BYTE, false);
+    Texture shipNormalMap("resources/textures/sciFi-Normal.jpg",GL_TEXTURE_2D,GL_TEXTURE2,GL_RGB,GL_UNSIGNED_BYTE, false);
+
+    // Texture MechColor("resources/textures/Mech_Body_albedo.jpg",GL_TEXTURE_2D,GL_TEXTURE2,GL_RGB,GL_UNSIGNED_BYTE);
 
     Mesh ShipMesh = Mesh("resources/meshes/Battleship_01.obj", ShipTextureRed);
     ShipMesh.addNormalMap(shipNormalMap);
+
+    // Mesh MechMesh = Mesh("resources/meshes/MechTest.obj", MechColor);
 
     shaderProgram.Activate();
 
@@ -61,7 +65,7 @@ int main() {
     
     while (!glfwWindowShouldClose(mainWindow))  
     {
-        glClearColor(0.1f, 0.1f, 0.1f, 1.0f);
+        glClearColor(0.005f, 0.008f, 0.025f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
         camera.moveCamera(mainWindow);
         double mouseX, mouseY;
@@ -70,7 +74,6 @@ int main() {
 
         //Controls -- will add a better way to do this later
         
-
         //testing 
         if (glfwGetKey(mainWindow, GLFW_KEY_1) == GLFW_PRESS) {
             ShipMesh.addTexture(testTex);
